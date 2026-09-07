@@ -1,0 +1,205 @@
+.cash-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1050;
+}
+.cash-modal {
+  background: #ffffff;
+  border-radius: 1rem;
+  width: 100%;
+  max-width: 28rem;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  overflow: hidden;
+  font-family: 'Outfit', sans-serif;
+}
+.cash-modal.dark {
+  background: #1e293b;
+  color: #f8fafc;
+  border: 1px solid #334155;
+}
+.cash-modal-header {
+  padding: 1.5rem;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cash-modal.dark .cash-modal-header {
+  border-bottom-color: #334155;
+}
+.cash-modal-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.cash-modal-close {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem;
+  border-radius: 0.375rem;
+  transition: all 0.2s;
+}
+.cash-modal-close:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+.cash-modal.dark .cash-modal-close:hover {
+  background: #334155;
+  color: #f8fafc;
+}
+.cash-modal-body {
+  padding: 1.5rem;
+}
+.cash-form-group {
+  margin-bottom: 1.25rem;
+}
+.cash-form-group label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #475569;
+  margin-bottom: 0.5rem;
+}
+.cash-modal.dark .cash-form-group label {
+  color: #94a3b8;
+}
+.cash-input {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  outline: none;
+  transition: all 0.2s;
+  background: #ffffff;
+}
+.cash-input:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+.cash-modal.dark .cash-input {
+  background: #0f172a;
+  border-color: #475569;
+  color: #f8fafc;
+}
+.cash-modal.dark .cash-input:focus {
+  border-color: #3b82f6;
+}
+.cash-modal-footer {
+  padding: 1.25rem 1.5rem;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  background: #f8fafc;
+}
+.cash-modal.dark .cash-modal-footer {
+  border-top-color: #334155;
+  background: #0f172a;
+}
+.cash-btn-cancel {
+  padding: 0.625rem 1.25rem;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #475569;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.cash-btn-cancel:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+.cash-modal.dark .cash-btn-cancel {
+  background: #1e293b;
+  border-color: #475569;
+  color: #cbd5e1;
+}
+.cash-modal.dark .cash-btn-cancel:hover {
+  background: #334155;
+  color: #f8fafc;
+}
+.cash-btn-submit {
+  padding: 0.625rem 1.25rem;
+  background: #2563eb;
+  border: none;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #ffffff;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.cash-btn-submit:hover:not(:disabled) {
+  background: #1d4ed8;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+}
+.cash-btn-submit.close-session {
+  background: #ef4444;
+}
+.cash-btn-submit.close-session:hover:not(:disabled) {
+  background: #dc2626;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);
+}
+.cash-btn-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.cash-summary-box {
+  background: #f1f5f9;
+  border-radius: 0.5rem;
+  padding: 1rem;
+  margin-bottom: 1.25rem;
+}
+.cash-modal.dark .cash-summary-box {
+  background: #334155;
+}
+.cash-summary-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+}
+.cash-summary-row:last-child {
+  margin-bottom: 0;
+}
+.cash-summary-label {
+  color: #475569;
+  font-weight: 500;
+}
+.cash-modal.dark .cash-summary-label {
+  color: #cbd5e1;
+}
+.cash-summary-value {
+  font-weight: 700;
+  color: #0f172a;
+}
+.cash-modal.dark .cash-summary-value {
+  color: #f8fafc;
+}
+.cash-summary-value.highlight {
+  color: #2563eb;
+  font-size: 1.125rem;
+}

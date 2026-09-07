@@ -1,0 +1,44 @@
+name: Auto Deploy on Push
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Update version.json
+        run: node scripts/updateVersion.js
+
+      - name: Build application
+        run: npm run build
+
+      - name: Build complete
+        run: |
+          echo "Build completed successfully!"
+          echo "Version: $(node -p "require('./package.json').version")"
+
+      # Optional: deploy to server
+      # - name: Deploy to server
+      #   uses: SamKirkland/FTP-Deploy-Action@4.3.0
+      #   with:
+      #     server: ${{ secrets.FTP_SERVER }}
+      #     username: ${{ secrets.FTP_USERNAME }}
+      #     password: ${{ secrets.FTP_PASSWORD }}
+      #     local-dir: ./dist/
