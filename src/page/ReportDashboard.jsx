@@ -472,7 +472,7 @@ function SaleReport() {
       await buildPDF({
         title: R.incomeReport, subtitle: `${R.period}: ${filter.start} to ${filter.end}`, kpis,
         columns: ["#", "Invoice", "Date", "Customer", "Staff", "Items", "Amount ($)", "Payment", "Status"],
-        rows: sales.map((s, i) => [i + 1, s.invoiceNo || "—", s.saleDate?.slice(0, 10) || "—", s.customers?.customerName || "Walk-in", s.staff?.staffName || "—", qty(s), fmt(rev(s)), s.paymentMethod || "—", s.isPay ? "Paid" : "Pending"]),
+        rows: sales.map((s, i) => [i + 1, s.invoiceNo || "—", s.saleDate?.slice(0, 10) || "—", s.customers?.customerName || "Walk-in", s.staff?.staffName || "—", (s.saleDetails || []).map(d => `${d.product?.productName || d.Product?.productName || d.description || d.Description || "?"}  ×${d.quantity || d.Quantity || 0}${d.unit || d.Unit ? ` ${d.unit || d.Unit}` : ""}`).join(", ") || "—", fmt(rev(s)), s.paymentMethod || "—", s.isPay ? "Paid" : "Pending"]),
         filename: `Sales_Report_${filter.start}_${filter.end}.pdf`
       });
       show("✅ Sales PDF saved!");
@@ -503,7 +503,22 @@ function SaleReport() {
               <TR key={s.saleID}>
                 <TD color={C.muted}>{i + 1}</TD><TD mono color={C.accent} sm>{s.invoiceNo}</TD>
                 <TD>{s.saleDate?.slice(0, 10)}</TD><TD>{s.customers?.customerName || <span style={{ color: C.muted }}>{R.walkIn}</span>}</TD>
-                <TD>{s.staff?.staffName || "—"}</TD><TD mono>{fmtInt(qty(s))}</TD>
+                <TD>{s.staff?.staffName || "—"}</TD>
+                <TD>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                    {(s.saleDetails || []).length === 0 ? '—' : (s.saleDetails || []).map((d, idx) => {
+                      const name = d.product?.productName || d.Product?.productName || d.description || d.Description || '—';
+                      const q = d.quantity || d.Quantity || 0;
+                      const unit = d.unit || d.Unit || '';
+                      return (
+                        <span key={idx} style={{ fontSize: 12, whiteSpace: 'nowrap' }}>
+                          <span style={{ fontWeight: 600 }}>{name}</span>
+                          <span style={{ color: C.muted }}> ×{q}{unit ? ` ${unit}` : ''}</span>
+                        </span>
+                      );
+                    })}
+                  </div>
+                </TD>
                 <TD mono color={C.green}>${fmt(rev(s))}</TD>
                 <TD><Badge color="blue">{s.paymentMethod || "—"}</Badge></TD>
                 <TD><Badge color={s.isPay ? "green" : "yellow"}>{s.isPay ? R.paid : R.pending}</Badge></TD>
@@ -618,7 +633,20 @@ function PurchaseReport() {
                   <TD>{p.purchaseDate?.slice(0, 10) || "—"}</TD>
                   <TD>{p.vendor?.vendorName || p.vendors?.vendorName || "—"}</TD>
                   <TD>{p.staff?.staffName || "—"}</TD>
-                  <TD mono>{fmtInt(items(p))}</TD>
+                  <TD>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                      {(p.purchaseDetails || []).length === 0 ? '—' : (p.purchaseDetails || []).map((d, idx) => {
+                        const name = d.product?.productName || d.Product?.productName || d.description || d.Description || '—';
+                        const q = d.stockQuantity || d.quantity || 0;
+                        return (
+                          <span key={idx} style={{ fontSize: 12, whiteSpace: 'nowrap' }}>
+                            <span style={{ fontWeight: 600 }}>{name}</span>
+                            <span style={{ color: C.muted }}> ×{q}</span>
+                          </span>
+                        );
+                      })}
+                    </div>
+                  </TD>
                   <TD mono color={C.red}>${fmt(cost(p))}</TD>
                   <TD><Badge color="blue">{p.paymentMethod || "—"}</Badge></TD>
                   <TD><Badge color={p.isPay ? "green" : "yellow"}>{p.isPay ? "Paid" : "Pending"}</Badge></TD>
