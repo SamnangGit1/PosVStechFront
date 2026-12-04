@@ -4,6 +4,7 @@ import { Lock, User, Eye, EyeOff, LogIn, Sparkles, ShieldCheck, ShoppingCart, Ba
 import CryptoJS from 'crypto-js';
 import authService from '../auth/authService';
 import { useLanguage } from '../context/LanguageContext';
+import ApiConstants from '../api/constand.jsx';
 
 const Login = () => {
   const [formData, setFormData] = useState({ UserName: '', Password: '' });
@@ -49,7 +50,7 @@ const Login = () => {
         ...preciseLocation,
       };
 
-      const apiUrl = import.meta.env.VITE_API_USER_URL || 'http://localhost:8080/api/User';
+      const apiUrl = ApiConstants.getFullUrl(ApiConstants.userurl);
       const response = await fetch(apiUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -76,7 +77,7 @@ const Login = () => {
           profile: decryptedData.profile || 'userDefault.png',
         };
 
-        const permissionUrl = import.meta.env.VITE_API_USER_PERMISSION_URL || 'http://localhost:8080/api/UserPermission';
+        const permissionUrl = ApiConstants.getFullUrl(ApiConstants.userpermissionurl);
         try {
           const permissionsResponse = await fetch(`${permissionUrl}/by-user/${decryptedData.userID}`, {
             headers: { Authorization: `Bearer ${decryptedData.token}` },

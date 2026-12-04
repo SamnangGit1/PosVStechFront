@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import authService from '../auth/authService';
+import ApiConstants from '../api/constand.jsx';
 import { OpenCashModal, CloseCashModal } from '../components/CashSessionModals';
 import {
     Search, Plus, Edit2, Trash2, Eye, ShoppingCart, ArrowLeft, X, Minus,
@@ -9,7 +10,7 @@ import {
     DollarSign, RefreshCw, ChevronDown, Sun, Moon, Printer, Scale, Lock
 } from 'lucide-react';
 
-const API_BASE_URL = 'http://localhost:8080/api';
+const API_BASE_URL = ApiConstants.apiurl;
 
 
 const getImageUrl = (p) => {
@@ -17,7 +18,7 @@ const getImageUrl = (p) => {
     if (p.startsWith('http')) return p;
     let c = p.startsWith('/') ? p.substring(1) : p;
     if (c.startsWith('Images/')) c = c.substring(7);
-    return `http://localhost:8080/Images/${c}`;
+    return ApiConstants.getImageUrl(c);
 };
 
 // ── THEMES ─────────────────────────────────────────────────────────────────────

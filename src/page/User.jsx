@@ -3,8 +3,9 @@ import { UserPlus, Edit2, Trash2, Save, X, Eye, EyeOff, Shield, Search, KeyRound
 import { useOutletContext } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import CryptoJS from 'crypto-js';
+import ApiConstants from '../api/constand.jsx';
 
-const API = 'http://localhost:8080/api';
+const API = ApiConstants.apiurl;
 const SECRET = 'secret-key';
 const modules = ['Brands', 'Categories', 'Products', 'Vendors', 'Customers', 'Staff', 'Sales', 'Purchases', 'Reports', 'Users'];
 const actions = ['Read', 'Add', 'Update', 'Delete'];

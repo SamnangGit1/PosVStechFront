@@ -1,24 +1,16 @@
-# Use a Windows Node image
-FROM stefanscherer/node-windows:18.17.1-windowsservercore-2019 AS build
+FROM node:22-alpine AS build
 
-# Set working directory
-WORKDIR C:\app
-
-# Copy package files
+WORKDIR /app
 COPY package*.json ./
-
-# Install dependencies
-RUN npm install --ignore-scripts
-
-# Copy the rest of the app
+RUN npm ci
 COPY . .
 
-# Optional: Run scripts only if needed
-# RUN node scripts/updateVersion.js
-
-# Build your app (adjust command for your framework)
+ARG VITE_API_BASE_URL
+ENV VITE_API_BASE_URL=${VITE_API_BASE_URL}
 RUN npm run build
 
-# Define the final image (optional)
-# FROM mcr.microsoft.com/windows/servercore:ltsc2019
-# COPY --from=build C:\app\dist C:\app
+FROM nginx:1.27-alpine
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/dist /usr/share/nginx/html
+
+EXPOSE 80

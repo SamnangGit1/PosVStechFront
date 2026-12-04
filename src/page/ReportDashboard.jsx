@@ -1,9 +1,10 @@
-import { useState, useEffect, useCallback, createContext, useContext } from "react";
+import { useState, useEffect, createContext, useContext } from "react";
 import { useOutletContext } from "react-router-dom";
-import { BarChart3, ShoppingCart, Package, Trophy, Users, Search, ClipboardList, TrendingUp } from "lucide-react";
+import { BarChart3, ShoppingCart, Package, Trophy, Users, Search, ClipboardList, TrendingUp, FileSpreadsheet } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
+import ApiConstants from "../api/constand.jsx";
 
-const API_BASE = "http://localhost:8080/api";
+const API_BASE = ApiConstants.apiurl;
 
 // ─── jsPDF loader ────────────────────────────────────────────────────────────
 function loadScript(src, id) {
@@ -25,14 +26,14 @@ const useTheme = () => useContext(ThemeCtx);
 
 // ─── Palettes ─────────────────────────────────────────────────────────────────
 const DARK = {
-  bg: "#0d1117", surface: "#161b22", card: "#1c2230", border: "#2d3748",
+  bg: "#0b1220", surface: "#111c2e", card: "#162337", border: "#28364b",
   accent: "#3b82f6", accentSoft: "#1d3a6e",
   green: "#22c55e", greenSoft: "#14532d",
   yellow: "#f59e0b", yellowSoft: "#451a03",
   red: "#ef4444", redSoft: "#450a0a",
   purple: "#a855f7", purpleSoft: "#3b0764",
-  text: "#e2e8f0", muted: "#64748b", dimmed: "#94a3b8",
-  inputBg: "#161b22", rowHover: "#1e2a3a", theadBg: "#161b22",
+  text: "#eef3fb", muted: "#94a3b8", dimmed: "#cbd5e1",
+  inputBg: "#0b1220", rowHover: "#1e2a3a", theadBg: "#111c2e",
 };
 const LIGHT = {
   bg: "#f1f5f9", surface: "#ffffff", card: "#ffffff", border: "#e2e8f0",
@@ -48,27 +49,99 @@ const LIGHT = {
 const REPORT_COPY = {
   en: {
     incomeReport: "Income Report", incomeSubtitle: "Revenue, transactions & performance", period: "Period", generated: "Generated", quickRange: "Quick range", actions: "Actions",
-    today: "Today", week: "Week", month: "Month", year: "Year", custom: "Custom", apply: "Apply", print: "Print", savePdf: "Save PDF", saving: "Saving…",
+    today: "Today", week: "Week", month: "Month", year: "Year", custom: "Custom", print: "Print", savePdf: "Save PDF", saving: "Saving…",
+    chooseDates: "Choose both dates.", invalidRange: "End date must be on or after the start date.",
     totalRevenue: "Total Revenue", transactions: "Transactions", itemsSold: "Items Sold", paid: "Paid", unpaid: "Unpaid", transactionList: "Transaction List",
     invoice: "Invoice", date: "Date", customer: "Customer", staff: "Staff", items: "Items", amount: "Amount", payment: "Payment", status: "Status", pending: "Pending", walkIn: "Walk-in", noSales: "No sales in selected period", reportsAnalytics: "Reports & Analytics", reportSubtitle: "Business performance, inventory, customer, and staff insights.", records: "records"
   },
   km: {
     incomeReport: "របាយការណ៍ចំណូល", incomeSubtitle: "ចំណូល ប្រតិបត្តិការលក់ និងប្រសិទ្ធភាព", period: "រយៈពេល", generated: "បានបង្កើត", quickRange: "ជ្រើសរើសរយៈពេល", actions: "សកម្មភាព",
-    today: "ថ្ងៃនេះ", week: "សប្ដាហ៍", month: "ខែនេះ", year: "ឆ្នាំនេះ", custom: "កំណត់ផ្ទាល់", apply: "អនុវត្ត", print: "បោះពុម្ព", savePdf: "រក្សាទុក PDF", saving: "កំពុងរក្សាទុក…",
+    today: "ថ្ងៃនេះ", week: "សប្ដាហ៍", month: "ខែនេះ", year: "ឆ្នាំនេះ", custom: "កំណត់ផ្ទាល់", print: "បោះពុម្ព", savePdf: "រក្សាទុក PDF", saving: "កំពុងរក្សាទុក…",
+    chooseDates: "សូមជ្រើសរើសកាលបរិច្ឆេទទាំងពីរ។", invalidRange: "ថ្ងៃបញ្ចប់ត្រូវតែស្មើ ឬក្រោយថ្ងៃចាប់ផ្តើម។",
     totalRevenue: "ចំណូលសរុប", transactions: "ប្រតិបត្តិការ", itemsSold: "ទំនិញបានលក់", paid: "បានបង់", unpaid: "មិនទាន់បង់", transactionList: "បញ្ជីប្រតិបត្តិការ",
     invoice: "វិក្កយបត្រ", date: "កាលបរិច្ឆេទ", customer: "អតិថិជន", staff: "បុគ្គលិក", items: "មុខទំនិញ", amount: "ចំនួនទឹកប្រាក់", payment: "ការទូទាត់", status: "ស្ថានភាព", pending: "កំពុងរង់ចាំ", walkIn: "អតិថិជនដើរចូល", noSales: "មិនមានការលក់ក្នុងរយៈពេលដែលបានជ្រើសរើស", reportsAnalytics: "របាយការណ៍ និងការវិភាគ", reportSubtitle: "តាមដានប្រសិទ្ធភាពអាជីវកម្ម ស្តុក អតិថិជន និងបុគ្គលិក។", records: "កំណត់ត្រា"
   }
 };
 
+const EXCEL_REPORT_COPY = {
+  en: {
+    summary: "Summary", period: "Period", generated: "Generated", keyMetrics: "Key Metrics", value: "Value", total: "TOTAL", rangeSeparator: "to",
+    titles: {
+      sales: "Sales Report", purchase: "Purchase Report", inventory: "Inventory Report", bestseller: "Best Seller Report",
+      customers: "Customer Report", custsearch: "Customer Sale Search", stafflist: "Staff List Report", staffperf: "Staff Performance Report",
+    },
+    terms: {},
+  },
+  km: {
+    summary: "សង្ខេប", period: "រយៈពេល", generated: "កាលបរិច្ឆេទបង្កើត", keyMetrics: "សូចនាករសំខាន់", value: "តម្លៃ", total: "សរុប", rangeSeparator: "ដល់",
+    titles: {
+      sales: "របាយការណ៍លក់", purchase: "របាយការណ៍ទិញ", inventory: "របាយការណ៍ស្តុក", bestseller: "របាយការណ៍ផលិតផលលក់ដាច់",
+      customers: "របាយការណ៍អតិថិជន", custsearch: "ប្រវត្តិការទិញរបស់អតិថិជន", stafflist: "របាយការណ៍បញ្ជីបុគ្គលិក", staffperf: "របាយការណ៍ប្រសិទ្ធភាពបុគ្គលិក",
+    },
+    terms: {
+      "#": "ល.រ", invoice: "វិក្កយបត្រ", date: "កាលបរិច្ឆេទ", customer: "អតិថិជន", staff: "បុគ្គលិក", items: "ទំនិញ",
+      amount: "ចំនួនទឹកប្រាក់", payment: "ការទូទាត់", status: "ស្ថានភាព", paid: "បានបង់", pending: "មិនទាន់បង់",
+      vendor: "អ្នកផ្គត់ផ្គង់", "total cost": "ថ្លៃដើមសរុប", product: "ផលិតផល", category: "ប្រភេទ", brand: "ម៉ាក",
+      "unit price": "តម្លៃឯកតា", stock: "ស្តុក", "stock value": "តម្លៃស្តុក", rank: "ចំណាត់ថ្នាក់",
+      "qty sold": "ចំនួនលក់", orders: "ការបញ្ជាទិញ", revenue: "ចំណូល", name: "ឈ្មោះ", phone: "ទូរស័ព្ទ",
+      address: "អាសយដ្ឋាន", sex: "ភេទ", department: "ផ្នែក", dept: "ផ្នែក", email: "អ៊ីមែល", salary: "ប្រាក់ខែ",
+      "hired date": "ថ្ងៃចូលធ្វើការ", qty: "ចំនួន", discount: "បញ្ចុះតម្លៃ", subtotal: "សរុបរង",
+      sales: "ការលក់", "sales count": "ចំនួនការលក់", "items received": "ទំនិញទទួលបាន", outstanding: "នៅសល់",
+      "total revenue": "ចំណូលសរុប", transactions: "ប្រតិបត្តិការ", "items sold": "ទំនិញបានលក់",
+      "top customer": "អតិថិជនកំពូល", "with orders": "អតិថិជនមានការបញ្ជាទិញ", "period revenue": "ចំណូលក្នុងរយៈពេល",
+      "period sales": "ការលក់ក្នុងរយៈពេល", "total customers": "អតិថិជនសរុប", "products sold": "ផលិតផលដែលបានលក់",
+      "top product": "ផលិតផលលក់ដាច់", "total units": "ចំនួនឯកតាសរុប", "no sales in selected period": "មិនមានការលក់ក្នុងរយៈពេលដែលបានជ្រើសរើស",
+      "no purchases in selected period": "មិនមានការទិញក្នុងរយៈពេលដែលបានជ្រើសរើស",
+      "transaction list": "បញ្ជីប្រតិបត្តិការ", "purchase orders": "បញ្ជីការទិញ", "product stock list": "បញ្ជីស្តុកផលិតផល",
+      "best seller ranking": "ចំណាត់ថ្នាក់ផលិតផលលក់ដាច់", "top 5 customers": "អតិថិជនកំពូល ៥", "customer list": "បញ្ជីអតិថិជន",
+      "sales in period": "ការលក់ក្នុងរយៈពេល", "all sale items": "មុខទំនិញដែលបានលក់", "staff list": "បញ្ជីបុគ្គលិក",
+      "top 5 performers": "បុគ្គលិកឆ្នើម ៥ នាក់", "all staff performance": "ប្រសិទ្ធភាពបុគ្គលិកទាំងអស់",
+      "total staff": "បុគ្គលិកសរុប", "total salary": "ប្រាក់ខែសរុប",
+      "top seller": "អ្នកលក់ឆ្នើម",
+      "current filters": "តម្រងបច្ចុប្បន្ន", "no data found": "រកមិនឃើញទិន្នន័យ",
+      "in stock": "មានស្តុក", "low stock": "ស្តុកទាប", "out of stock": "អស់ស្តុក",
+    },
+  },
+};
+const KHMER_EXCEL_TERM_KEYS = new Map(
+  Object.entries(EXCEL_REPORT_COPY.km.terms).map(([key, value]) => [value.toLocaleLowerCase(), key])
+);
+
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 const fmt = (n) => typeof n === "number" ? n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "0.00";
 const fmtInt = (n) => typeof n === "number" ? n.toLocaleString() : "0";
-const todayStr = () => new Date().toISOString().slice(0, 10);
-const monthStart = () => new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().slice(0, 10);
-const weekStart = () => { const d = new Date(); d.setDate(d.getDate() - 6); return d.toISOString().slice(0, 10); };
+const localDateStr = (date) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+};
+const todayStr = () => localDateStr(new Date());
+const monthStart = () => { const d = new Date(); d.setDate(1); return localDateStr(d); };
+const weekStart = () => { const d = new Date(); d.setDate(d.getDate() - 6); return localDateStr(d); };
 const yearStart = () => `${new Date().getFullYear()}-01-01`;
 const nowStr = () => new Date().toLocaleString();
-const inRange = (dateStr, start, end) => { if (!dateStr) return false; const d = dateStr.slice(0, 10); return d >= start && d <= end; };
+const localizeExcelText = (value, copy) => {
+  const text = String(value ?? "").trim();
+  const direct = copy.terms[text.toLocaleLowerCase()];
+  if (direct) return direct;
+  const normalized = text.replace(/^[^A-Za-z0-9\u1780-\u17FF]+/, "").toLocaleLowerCase();
+  return copy.terms[normalized] || text;
+};
+const canonicalExcelText = value =>
+  KHMER_EXCEL_TERM_KEYS.get(String(value ?? "").trim().toLocaleLowerCase()) || value;
+const dateOnly = (value) => {
+  if (value instanceof Date) return Number.isNaN(value.getTime()) ? "" : localDateStr(value);
+  if (typeof value !== "string" || !value.trim()) return "";
+  const isoDate = value.trim().match(/^(\d{4}-\d{2}-\d{2})/);
+  if (isoDate) return isoDate[1];
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime()) ? "" : localDateStr(parsed);
+};
+const inRange = (value, start, end) => {
+  const date = dateOnly(value);
+  return Boolean(date && start && end && start <= end && date >= start && date <= end);
+};
 
 async function apiFetch(path) {
   try {
@@ -115,7 +188,6 @@ async function buildPDF({ title, subtitle, kpis, columns, rows, filename }) {
       const H = doc.internal.pageSize.getHeight();
       doc.setFontSize(8); doc.setTextColor(150);
       doc.text(`Page ${pg} of ${tot}`, W - 14, H - 8, { align: "right" });
-      doc.text("VSTech POS System — Confidential", 14, H - 8);
     },
   });
   doc.save(filename);
@@ -284,11 +356,11 @@ function KPI({ icon, label, value, sub, color }) {
   const { dark } = useTheme();
   const C = dark ? DARK : LIGHT;
   return (
-    <div style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 12, padding: "18px 20px", position: "relative", overflow: "hidden" }}>
+    <div data-report-kpi style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 12, padding: "18px 20px", position: "relative", overflow: "hidden" }}>
       <div style={{ position: "absolute", inset: 0, background: `linear-gradient(135deg, ${color} 0%, transparent 60%)`, opacity: .07, pointerEvents: "none" }} />
       <div style={{ fontSize: 22, marginBottom: 8 }}>{icon}</div>
-      <div style={{ fontSize: 11, fontWeight: 700, color: C.muted, textTransform: "uppercase", letterSpacing: ".5px" }}>{label}</div>
-      <div style={{ fontSize: 20, fontWeight: 700, color: C.text, fontFamily: "monospace", marginTop: 4 }}>{value}</div>
+      <div data-report-kpi-label style={{ fontSize: 11, fontWeight: 700, color: C.muted, textTransform: "uppercase", letterSpacing: ".5px" }}>{label}</div>
+      <div data-report-kpi-value style={{ fontSize: 20, fontWeight: 700, color: C.text, fontFamily: "monospace", marginTop: 4 }}>{value}</div>
       {sub && <div style={{ fontSize: 12, color: C.muted, marginTop: 4 }}>{sub}</div>}
     </div>
   );
@@ -298,12 +370,15 @@ function KPIGrid({ children }) {
   return <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(165px,1fr))", gap: 14, marginBottom: 24 }}>{children}</div>;
 }
 
-function DateFilter({ filter, setFilter, onApply, onPrint, onSave, saving }) {
+function DateFilter({ filter, setFilter, onPrint, onSave, saving, extraUI }) {
   const { dark } = useTheme();
   const { language } = useLanguage(); const R = REPORT_COPY[language];
   const C = dark ? DARK : LIGHT;
+  const missingDates = !filter.start || !filter.end;
+  const invalidRange = !missingDates && filter.start > filter.end;
+  const rangeError = missingDates ? R.chooseDates : invalidRange ? R.invalidRange : "";
   return (
-    <div style={{ display: "flex", gap: 10, flexWrap: "wrap", background: C.card, border: `1px solid ${C.border}`, borderRadius: 12, padding: 16, marginBottom: 24, alignItems: "flex-end" }}>
+    <div data-report-date-mode={filter.mode} data-report-start={filter.start} data-report-end={filter.end} style={{ display: "flex", gap: 10, flexWrap: "wrap", background: C.card, border: `1px solid ${C.border}`, borderRadius: 12, padding: 16, marginBottom: 24, alignItems: "flex-end" }}>
       <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
         <div style={lbl(C)}>{R.quickRange}</div>
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
@@ -314,7 +389,7 @@ function DateFilter({ filter, setFilter, onApply, onPrint, onSave, saving }) {
               if (v === "month") start = monthStart();
               if (v === "year") start = yearStart();
               setFilter(f => ({ ...f, mode: v, start: v !== "custom" ? start : f.start, end: v !== "custom" ? end : f.end }));
-            }}>{R[v]}</button>
+            }} aria-pressed={filter.mode === v}>{R[v]}</button>
           ))}
         </div>
       </div>
@@ -322,18 +397,19 @@ function DateFilter({ filter, setFilter, onApply, onPrint, onSave, saving }) {
         <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
           <div style={lbl(C)}>{R.period}</div>
           <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-            <input type="date" value={filter.start} onChange={e => setFilter(f => ({ ...f, start: e.target.value }))} style={inputSt(C)} />
+            <input aria-label="Start date" type="date" value={filter.start} max={filter.end || undefined} aria-invalid={Boolean(rangeError)} onChange={e => setFilter(f => ({ ...f, start: e.target.value }))} style={inputSt(C)} />
             <span style={{ color: C.muted }}>→</span>
-            <input type="date" value={filter.end} onChange={e => setFilter(f => ({ ...f, end: e.target.value }))} style={inputSt(C)} />
+            <input aria-label="End date" type="date" value={filter.end} min={filter.start || undefined} aria-invalid={Boolean(rangeError)} onChange={e => setFilter(f => ({ ...f, end: e.target.value }))} style={inputSt(C)} />
           </div>
+          {rangeError && <div role="alert" style={{ color: C.red, fontSize: 12 }}>{rangeError}</div>}
         </div>
       )}
+      {extraUI}
       <div style={{ marginLeft: "auto", display: "flex", flexDirection: "column", gap: 6 }}>
         <div style={lbl(C)}>{R.actions}</div>
         <div style={{ display: "flex", gap: 6 }} className="no-print">
-          <button style={btnSt(C, false, "primary")} onClick={onApply}>🔍 Apply</button>
-          {onPrint && <button style={btnSt(C, false, "warn")} onClick={onPrint}>🖨️ Print</button>}
-          {onSave && <button style={{ ...btnSt(C, false, "success"), opacity: saving ? .5 : 1 }} disabled={saving} onClick={onSave}>{saving ? "⏳ Saving…" : "💾 Save PDF"}</button>}
+          {onPrint && <button style={{ ...btnSt(C, false, "warn"), opacity: rangeError ? .5 : 1 }} disabled={Boolean(rangeError)} onClick={onPrint}>🖨️ {R.print}</button>}
+          {onSave && <button style={{ ...btnSt(C, false, "success"), opacity: saving || rangeError ? .5 : 1 }} disabled={saving || Boolean(rangeError)} onClick={onSave}>{saving ? R.saving : R.savePdf}</button>}
         </div>
       </div>
     </div>
@@ -363,9 +439,9 @@ function TableCard({ title, count, children }) {
   const { dark } = useTheme();
   const C = dark ? DARK : LIGHT;
   return (
-    <div style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 12, overflow: "hidden", marginBottom: 20 }}>
+    <div data-report-table style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 12, overflow: "hidden", marginBottom: 20 }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 20px", borderBottom: `1px solid ${C.border}` }}>
-        <div style={{ fontSize: 14, fontWeight: 700, color: C.text }}>{title}</div>
+        <div data-report-table-title style={{ fontSize: 14, fontWeight: 700, color: C.text }}>{title}</div>
         {count != null && <span style={{ fontSize: 12, color: C.muted }}>{count} records</span>}
       </div>
       {children}
@@ -420,7 +496,7 @@ function Loading() {
 }
 
 function Grid2({ children }) {
-  return <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginBottom: 20 }}>{children}</div>;
+  return <div className="rpt-grid-two" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginBottom: 20 }}>{children}</div>;
 }
 
 function ChartCard({ title, children }) {
@@ -440,19 +516,24 @@ function SaleReport() {
   const { dark } = useTheme(); const C = dark ? DARK : LIGHT;
   const { language } = useLanguage(); const R = REPORT_COPY[language];
   const [filter, setFilter] = useState({ mode: "month", start: monthStart(), end: todayStr() });
-  const [sales, setSales] = useState([]); const [allSales, setAllSales] = useState([]);
-  const [loading, setLoading] = useState(false); const [saving, setSaving] = useState(false);
+  const [staffFilter, setStaffFilter] = useState("all");
+  const [staffList, setStaffList] = useState([]);
+  const [allSales, setAllSales] = useState([]);
+  const [loading, setLoading] = useState(true); const [saving, setSaving] = useState(false);
   const { show, el: toastEl } = useToast();
 
   useEffect(() => {
-    setLoading(true);
-    apiFetch("/Sale").then(d => {
-      if (d) { setAllSales(d); setSales(d.filter(s => inRange(s.saleDate, filter.start, filter.end))); }
+    Promise.all([apiFetch("/Sale"), apiFetch("/Staff")]).then(([d, st]) => {
+      if (st) setStaffList(st);
+      if (d) setAllSales(d);
       setLoading(false);
     });
   }, []);
 
-  const apply = () => setSales(allSales.filter(s => inRange(s.saleDate, filter.start, filter.end)));
+  const sales = allSales.filter(s =>
+    inRange(s.saleDate, filter.start, filter.end) &&
+    (staffFilter === "all" || s.stuffID?.toString() === staffFilter || s.staff?.staffID?.toString() === staffFilter)
+  );
   const rev = s => s.saleDetails?.reduce((a, d) => a + d.price * d.quantity - (d.discount || 0), 0) || 0;
   const qty = s => s.saleDetails?.reduce((a, d) => a + d.quantity, 0) || 0;
   const totalRevenue = sales.reduce((a, s) => a + rev(s), 0);
@@ -486,7 +567,24 @@ function SaleReport() {
         <PageHdr icon="💵" title={R.incomeReport} sub={R.incomeSubtitle} />
       </div>
       <div className="rpt-print-hide">
-        <DateFilter filter={filter} setFilter={setFilter} onApply={apply} onPrint={() => triggerPrint(R.incomeReport, `${R.period}: ${filter.start} → ${filter.end}`)} onSave={savePDF} saving={saving} />
+        <DateFilter
+          filter={filter}
+          setFilter={setFilter}
+          onPrint={() => triggerPrint(R.incomeReport, `${R.period}: ${filter.start} → ${filter.end}`)}
+          onSave={savePDF}
+          saving={saving}
+          extraUI={
+            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              <div style={lbl(C)}>Staff</div>
+              <select value={staffFilter} onChange={e => setStaffFilter(e.target.value)} style={{ ...inputSt(C), minWidth: 120 }}>
+                <option value="all">All Staff</option>
+                {staffList.map(st => (
+                  <option key={st.staffID} value={st.staffID.toString()}>{st.staffName}</option>
+                ))}
+              </select>
+            </div>
+          }
+        />
         <KPIGrid>
           <KPI icon="💵" label={R.totalRevenue} value={`$${fmt(totalRevenue)}`} color={C.green} />
           <KPI icon="🧾" label={R.transactions} value={fmtInt(sales.length)} color={C.accent} />
@@ -537,25 +635,19 @@ function SaleReport() {
 function PurchaseReport() {
   const { dark } = useTheme(); const C = dark ? DARK : LIGHT;
   const [filter, setFilter] = useState({ mode: "month", start: monthStart(), end: todayStr() });
-  const [purchases, setPurchases] = useState([]); const [all, setAll] = useState([]);
+  const [all, setAll] = useState([]);
   const [loading, setLoading] = useState(true); const [saving, setSaving] = useState(false);
   const { show, el: toastEl } = useToast();
 
-  // FIX: fetch once, apply filter immediately
   useEffect(() => {
-    setLoading(true);
     apiFetch("/Purchase").then(d => {
       const list = Array.isArray(d) ? d : [];
       setAll(list);
-      setPurchases(list.filter(p => inRange(p.purchaseDate, filter.start, filter.end)));
       setLoading(false);
     });
   }, []);
 
-  const apply = useCallback(() => {
-    setPurchases(all.filter(p => inRange(p.purchaseDate, filter.start, filter.end)));
-  }, [all, filter]);
-
+  const purchases = all.filter(p => inRange(p.purchaseDate, filter.start, filter.end));
   const cost = p => p.purchaseDetails?.reduce((a, d) => a + (d.price || 0) * (d.stockQuantity || d.quantity || 0), 0) || 0;
   const items = p => p.purchaseDetails?.reduce((a, d) => a + (d.stockQuantity || d.quantity || 0), 0) || 0;
   const totalCost = purchases.reduce((a, p) => a + cost(p), 0);
@@ -604,7 +696,6 @@ function PurchaseReport() {
       <DateFilter
         filter={filter}
         setFilter={setFilter}
-        onApply={apply}
         onPrint={() => triggerPrint("Purchase Report", `${filter.start} → ${filter.end}`)}
         onSave={savePDF}
         saving={saving}
@@ -752,7 +843,7 @@ function InventoryReport() {
 function BestSeller() {
   const { dark } = useTheme(); const C = dark ? DARK : LIGHT;
   const [filter, setFilter] = useState({ mode: "month", start: monthStart(), end: todayStr() });
-  const [allSales, setAllSales] = useState([]); const [sales, setSales] = useState([]);
+  const [allSales, setAllSales] = useState([]);
   const [products, setProducts] = useState([]); const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const { show, el: toastEl } = useToast();
@@ -760,12 +851,11 @@ function BestSeller() {
   useEffect(() => {
     Promise.all([apiFetch("/Sale"), apiFetch("/Product")]).then(([sl, pr]) => {
       const list = sl || []; setAllSales(list);
-      setSales(list.filter(x => inRange(x.saleDate, filter.start, filter.end)));
       if (pr) setProducts(pr); setLoading(false);
     });
   }, []);
 
-  const apply = () => setSales(allSales.filter(x => inRange(x.saleDate, filter.start, filter.end)));
+  const sales = allSales.filter(x => inRange(x.saleDate, filter.start, filter.end));
 
   const productMap = {};
   sales.forEach(sale => {
@@ -800,7 +890,7 @@ function BestSeller() {
   return (
     <div>{toastEl}
       <PageHdr icon="🥇" title="Best Seller" sub="Top selling products by period" />
-      <DateFilter filter={filter} setFilter={setFilter} onApply={apply} onPrint={() => triggerPrint("Best Seller Report", `${filter.start} → ${filter.end}`)} onSave={savePDF} saving={saving} />
+      <DateFilter filter={filter} setFilter={setFilter} onPrint={() => triggerPrint("Best Seller Report", `${filter.start} → ${filter.end}`)} onSave={savePDF} saving={saving} />
       <KPIGrid>
         <KPI icon="🥇" label="Products Sold" value={fmtInt(bestSellers.length)} color={C.yellow} />
         <KPI icon="📦" label="Total Units" value={fmtInt(bestSellers.reduce((a, p) => a + p.totalQty, 0))} color={C.accent} />
@@ -833,7 +923,7 @@ function BestSeller() {
 function CustomerReport() {
   const { dark } = useTheme(); const C = dark ? DARK : LIGHT;
   const [filter, setFilter] = useState({ mode: "month", start: monthStart(), end: todayStr() });
-  const [customers, setCustomers] = useState([]); const [allSales, setAllSales] = useState([]); const [sales, setSales] = useState([]);
+  const [customers, setCustomers] = useState([]); const [allSales, setAllSales] = useState([]);
   const [search, setSearch] = useState(""); const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const { show, el: toastEl } = useToast();
@@ -841,12 +931,12 @@ function CustomerReport() {
   useEffect(() => {
     Promise.all([apiFetch("/Customer"), apiFetch("/Sale")]).then(([c, s]) => {
       if (c) setCustomers(c); const list = s || [];
-      setAllSales(list); setSales(list.filter(x => inRange(x.saleDate, filter.start, filter.end)));
+      setAllSales(list);
       setLoading(false);
     });
   }, []);
 
-  const apply = () => setSales(allSales.filter(x => inRange(x.saleDate, filter.start, filter.end)));
+  const sales = allSales.filter(x => inRange(x.saleDate, filter.start, filter.end));
   const rev = s => s.saleDetails?.reduce((a, d) => a + d.price * d.quantity - (d.discount || 0), 0) || 0;
 
   const stats = customers.map(c => {
@@ -875,7 +965,7 @@ function CustomerReport() {
   return (
     <div>{toastEl}
       <PageHdr icon="👥" title="Customer Report" sub="Customer list & purchasing behavior" />
-      <DateFilter filter={filter} setFilter={setFilter} onApply={apply} onPrint={() => triggerPrint("Customer Report", `${filter.start} → ${filter.end}`)} onSave={savePDF} saving={saving} />
+      <DateFilter filter={filter} setFilter={setFilter} onPrint={() => triggerPrint("Customer Report", `${filter.start} → ${filter.end}`)} onSave={savePDF} saving={saving} />
       <KPIGrid>
         <KPI icon="👥" label="Total Customers" value={fmtInt(customers.length)} color={C.accent} />
         <KPI icon="🏆" label="Top Customer" value={top5[0]?.customerName || "—"} sub={top5[0] ? `$${fmt(top5[0].revenue)}` : ""} color={C.yellow} />
@@ -992,8 +1082,6 @@ function CustomerSaleSearch() {
     c.phone?.includes(customerSearch)
   ).slice(0, 8);
 
-  const apply = () => { /* filter already reactive */ };
-
   const savePDF = async () => {
     if (!selectedCustomer) { show("⚠️ Please select a customer first"); return; }
     setSaving(true);
@@ -1082,7 +1170,6 @@ function CustomerSaleSearch() {
       <DateFilter
         filter={filter}
         setFilter={setFilter}
-        onApply={apply}
         onPrint={selectedCustomer ? () => triggerPrint(`Customer: ${selectedCustomer.customerName}`, `${filter.start} → ${filter.end}`) : null}
         onSave={selectedCustomer ? savePDF : null}
         saving={saving}
@@ -1176,15 +1263,17 @@ function CustomerSaleSearch() {
 function StaffList() {
   const { dark } = useTheme(); const C = dark ? DARK : LIGHT;
   const [filter, setFilter] = useState({ mode: "custom", start: "2000-01-01", end: todayStr() });
-  const [staffs, setStaffs] = useState([]); const [all, setAll] = useState([]);
+  const [all, setAll] = useState([]);
   const [search, setSearch] = useState(""); const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const { show, el: toastEl } = useToast();
 
-  useEffect(() => { apiFetch("/Staff").then(d => { if (d) { setAll(d); setStaffs(d); } setLoading(false); }); }, []);
+  useEffect(() => { apiFetch("/Staff").then(d => { if (d) setAll(d); setLoading(false); }); }, []);
 
-  const apply = () => setStaffs(all.filter(s => { const d = s.hiredDate?.slice(0, 10); return !d || (d >= filter.start && d <= filter.end); }));
-  const filtered = staffs.filter(s => s.staffName?.toLowerCase().includes(search.toLowerCase()) || s.department?.toLowerCase().includes(search.toLowerCase()) || s.email?.toLowerCase().includes(search.toLowerCase()));
+  const filtered = all.filter(s =>
+    inRange(s.hiredDate, filter.start, filter.end) &&
+    (s.staffName?.toLowerCase().includes(search.toLowerCase()) || s.department?.toLowerCase().includes(search.toLowerCase()) || s.email?.toLowerCase().includes(search.toLowerCase()))
+  );
 
   const savePDF = async () => {
     setSaving(true);
@@ -1204,7 +1293,7 @@ function StaffList() {
   return (
     <div>{toastEl}
       <PageHdr icon="📋" title="Staff List" sub="All staff — filter by hired date" />
-      <DateFilter filter={filter} setFilter={setFilter} onApply={apply} onPrint={() => triggerPrint("Staff List", `Hired: ${filter.start} → ${filter.end}`)} onSave={savePDF} saving={saving} />
+      <DateFilter filter={filter} setFilter={setFilter} onPrint={() => triggerPrint("Staff List", `Hired: ${filter.start} → ${filter.end}`)} onSave={savePDF} saving={saving} />
       <KPIGrid>
         <KPI icon="👔" label="Total Staff" value={fmtInt(filtered.length)} color={C.accent} />
         <KPI icon="💰" label="Total Salary" value={`$${fmt(filtered.reduce((a, s) => a + (s.salary || 0), 0))}`} color={C.green} />
@@ -1245,19 +1334,19 @@ function StaffList() {
 function StaffPerformance() {
   const { dark } = useTheme(); const C = dark ? DARK : LIGHT;
   const [filter, setFilter] = useState({ mode: "month", start: monthStart(), end: todayStr() });
-  const [staffs, setStaffs] = useState([]); const [allSales, setAllSales] = useState([]); const [sales, setSales] = useState([]);
+  const [staffs, setStaffs] = useState([]); const [allSales, setAllSales] = useState([]);
   const [loading, setLoading] = useState(true); const [saving, setSaving] = useState(false);
   const { show, el: toastEl } = useToast();
 
   useEffect(() => {
     Promise.all([apiFetch("/Staff"), apiFetch("/Sale")]).then(([s, sl]) => {
       if (s) setStaffs(s); const list = sl || [];
-      setAllSales(list); setSales(list.filter(x => inRange(x.saleDate, filter.start, filter.end)));
+      setAllSales(list);
       setLoading(false);
     });
   }, []);
 
-  const apply = () => setSales(allSales.filter(x => inRange(x.saleDate, filter.start, filter.end)));
+  const sales = allSales.filter(x => inRange(x.saleDate, filter.start, filter.end));
   const rev = s => s.saleDetails?.reduce((a, d) => a + d.price * d.quantity - (d.discount || 0), 0) || 0;
 
   const stats = staffs.map(s => {
@@ -1286,7 +1375,7 @@ function StaffPerformance() {
   return (
     <div>{toastEl}
       <PageHdr icon="📈" title="Staff Performance" sub="Sales performance per staff — filtered by sale date" />
-      <DateFilter filter={filter} setFilter={setFilter} onApply={apply} onPrint={() => triggerPrint("Staff Performance", `${filter.start} → ${filter.end}`)} onSave={savePDF} saving={saving} />
+      <DateFilter filter={filter} setFilter={setFilter} onPrint={() => triggerPrint("Staff Performance", `${filter.start} → ${filter.end}`)} onSave={savePDF} saving={saving} />
       <KPIGrid>
         <KPI icon="👔" label="Total Staff" value={fmtInt(stats.length)} color={C.accent} />
         <KPI icon="🏆" label="Top Seller" value={top5[0]?.staffName || "—"} sub={top5[0] ? `${top5[0].saleCount} sales` : ""} color={C.yellow} />
@@ -1346,7 +1435,8 @@ const GCSS = `
   .rpt-tab:hover { background: rgba(37,99,235,.08); color: #2563eb; }
   .rpt-tab.active { background: #2563eb; color: #fff; box-shadow: 0 5px 12px rgba(37,99,235,.2); }
   .rpt-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 6px; scrollbar-width: thin; }
-  @media (max-width: 760px) { .report-main-panel { padding: 18px !important; } .rpt-overview { align-items: flex-start !important; flex-direction: column; } }
+  .report-main-panel { min-width: 0; }
+  @media (max-width: 760px) { .report-main-panel { padding: 18px !important; } .rpt-overview { align-items: flex-start !important; flex-direction: column; } .rpt-grid-two { grid-template-columns: minmax(0, 1fr) !important; } }
   @media print {
     .no-print, nav, .report-main-panel > *:first-child { display: none !important; }
     .rpt-print-hide { display: none !important; }
@@ -1391,15 +1481,217 @@ const PROFESSIONAL_PAGES = [
 
 export default function ReportDashboard() {
   const [page, setPage] = useState("sales");
+  const [exporting, setExporting] = useState(false);
   const { darkMode: dark } = useOutletContext();
   const { language } = useLanguage(); const R = REPORT_COPY[language];
+  const { show, el: toastEl } = useToast();
   // The main application owns the theme. This no-op only supports legacy hidden markup.
   const setDark = () => {};
   const C = dark ? DARK : LIGHT;
   const sections = [...new Set(PAGES.map(p => p.section))];
+  const reportTitle = PROFESSIONAL_PAGES.find(item => item.key === page)?.label || "Business Report";
+  const excelCopy = EXCEL_REPORT_COPY[language] || EXCEL_REPORT_COPY.en;
+  const excelTitle = excelCopy.titles[page] || reportTitle;
+
+  const exportExcel = async () => {
+    setExporting(true);
+    try {
+      const reportRoot = document.getElementById("report-page-root");
+      if (!reportRoot) throw new Error("Report content is not available.");
+
+      const tables = Array.from(reportRoot.querySelectorAll("[data-report-table]")).filter(card => card.querySelector("table"));
+      if (tables.length === 0) throw new Error("No report table is available to export.");
+
+      const ExcelJS = await import("exceljs");
+      const workbook = new ExcelJS.Workbook();
+      const reportFont = language === "km" ? "Khmer OS System" : "Aptos";
+      workbook.creator = "POS Report";
+      workbook.subject = excelTitle;
+      const generatedAt = new Date();
+      workbook.created = generatedAt;
+
+      const periodFilter = reportRoot.querySelector("[data-report-date-mode]");
+      const period = periodFilter
+        ? `${periodFilter.dataset.reportStart || "—"} ${excelCopy.rangeSeparator} ${periodFilter.dataset.reportEnd || "—"}`
+        : localizeExcelText("Current filters", excelCopy);
+      const summary = workbook.addWorksheet(excelCopy.summary);
+      summary.columns = [{ width: 26 }, { width: 42 }];
+      summary.pageSetup = { paperSize: 9, orientation: "portrait", fitToPage: true, fitToWidth: 1, fitToHeight: 0 };
+      summary.headerFooter = { oddFooter: "&P / &N" };
+      summary.mergeCells("A1:B1");
+      summary.getCell("A1").value = excelTitle;
+      summary.getCell("A1").font = { name: language === "km" ? reportFont : "Aptos Display", size: 18, bold: true, color: { argb: "FF0F172A" } };
+      summary.getCell("A1").alignment = { horizontal: "center", vertical: "middle" };
+      summary.getRow(1).height = 34;
+      summary.addRow([excelCopy.period, period]);
+      summary.addRow([excelCopy.generated, generatedAt]);
+      summary.getCell("B3").numFmt = "yyyy-mm-dd hh:mm";
+      summary.getRow(2).font = { name: reportFont, size: 10, color: { argb: "FF475569" } };
+      summary.getRow(3).font = { name: reportFont, size: 10, color: { argb: "FF475569" } };
+      summary.addRow([]);
+      const metricHeader = summary.addRow([excelCopy.keyMetrics, excelCopy.value]);
+      metricHeader.font = { name: reportFont, bold: true, color: { argb: "FFFFFFFF" } };
+      metricHeader.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF64748B" } };
+      reportRoot.querySelectorAll("[data-report-kpi]").forEach(card => {
+        const label = card.querySelector("[data-report-kpi-label]")?.textContent?.trim();
+        const value = card.querySelector("[data-report-kpi-value]")?.textContent?.trim();
+        if (label) summary.addRow([localizeExcelText(label, excelCopy), value || "—"]);
+      });
+
+      const usedNames = new Set([excelCopy.summary.toLowerCase()]);
+      const getSheetName = (name, index) => {
+        const base = (name || `Details ${index + 1}`)
+          .replace(/[\\/?*:]/g, "")
+          .replace(/\[/g, "")
+          .replace(/\]/g, "")
+          .trim()
+          .slice(0, 31) || `Details ${index + 1}`;
+        let candidate = base;
+        let suffix = 2;
+        while (usedNames.has(candidate.toLowerCase())) {
+          const suffixText = ` ${suffix++}`;
+          candidate = `${base.slice(0, 31 - suffixText.length)}${suffixText}`;
+        }
+        usedNames.add(candidate.toLowerCase());
+        return candidate;
+      };
+      const toExcelValue = value => {
+        const text = String(value ?? "").replace(/\s+/g, " ").trim();
+        if (!text || /^\d{4}-\d{2}-\d{2}$/.test(text)) return text;
+        const numeric = text.replace(/[$,%]/g, "").replace(/,/g, "");
+        return /^[-+]?\d+(\.\d+)?$/.test(numeric) && !/^0\d+$/.test(text) ? Number(numeric) : text;
+      };
+
+      tables.forEach((card, index) => {
+        const table = card.querySelector("table");
+        const sourceHeaders = Array.from(table.querySelectorAll("thead th"), cell => cell.textContent.trim());
+        const englishHeaders = sourceHeaders.map(title => canonicalExcelText(title).toUpperCase());
+        const displayHeaders = sourceHeaders.map(title => localizeExcelText(title, excelCopy).toUpperCase());
+        const rows = Array.from(table.querySelectorAll("tbody tr"), row =>
+          Array.from(row.querySelectorAll("td"), cell => {
+            const value = toExcelValue(cell.innerText || cell.textContent);
+            return typeof value === "string" ? localizeExcelText(value, excelCopy) : value;
+          })
+        );
+        const tableTitle = localizeExcelText(card.querySelector("[data-report-table-title]")?.textContent, excelCopy);
+        const worksheet = workbook.addWorksheet(getSheetName(tableTitle, index));
+        const columnCount = Math.max(displayHeaders.length, 1);
+        const lastColumn = worksheet.getColumn(columnCount).letter;
+        worksheet.views = [{ state: "frozen", ySplit: 5 }];
+        worksheet.pageSetup = { paperSize: 9, orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: 0.25, right: 0.25, top: 0.45, bottom: 0.45, header: 0.2, footer: 0.2 } };
+        worksheet.headerFooter = { oddFooter: "&P / &N" };
+        worksheet.mergeCells(`A1:${lastColumn}1`);
+        worksheet.getCell("A1").value = excelTitle;
+        worksheet.getCell("A1").font = { name: language === "km" ? reportFont : "Aptos Display", size: 16, bold: true, color: { argb: "FF0F172A" } };
+        worksheet.getCell("A1").alignment = { horizontal: "center", vertical: "middle" };
+        worksheet.getRow(1).height = 32;
+        worksheet.mergeCells(`A2:${lastColumn}2`);
+        worksheet.getCell("A2").value = tableTitle;
+        worksheet.getCell("A2").font = { name: reportFont, size: 11, bold: true, color: { argb: "FF334155" } };
+        worksheet.getCell("A2").alignment = { horizontal: "center", vertical: "middle" };
+        worksheet.getRow(2).height = 24;
+        worksheet.mergeCells(`A3:${lastColumn}3`);
+        worksheet.getCell("A3").value = `${excelCopy.period}: ${period}   |   ${excelCopy.generated}: ${generatedAt.toLocaleString(language === "km" ? "km-KH" : "en-US")}`;
+        worksheet.getCell("A3").font = { name: reportFont, size: 9, color: { argb: "FF64748B" } };
+        worksheet.getCell("A3").alignment = { horizontal: "center", vertical: "middle" };
+        worksheet.getCell("A3").border = { bottom: { style: "medium", color: { argb: "FF94A3B8" } } };
+        worksheet.getRow(4).height = 8;
+        const header = worksheet.addRow(displayHeaders.length ? displayHeaders : ["REPORT DATA"]);
+        header.height = 24;
+        header.font = { name: reportFont, size: 10, bold: true, color: { argb: "FF1F2937" } };
+        header.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF1F5F9" } };
+        header.alignment = { vertical: "middle", horizontal: "left", wrapText: true };
+        header.eachCell(cell => {
+          cell.border = {
+            top: { style: "thin", color: { argb: "FFD1D5DB" } },
+            right: { style: "thin", color: { argb: "FFD1D5DB" } },
+            bottom: { style: "thin", color: { argb: "FFD1D5DB" } },
+            left: { style: "thin", color: { argb: "FFD1D5DB" } },
+          };
+        });
+        rows.forEach((values, rowIndex) => {
+          const excelRow = worksheet.addRow(values);
+          excelRow.height = 24;
+          excelRow.alignment = { vertical: "middle", wrapText: true };
+          excelRow.font = { name: reportFont, size: 10, color: { argb: "FF475569" } };
+          values.forEach((value, columnIndex) => {
+            const cell = excelRow.getCell(columnIndex + 1);
+            cell.border = {
+              top: { style: "thin", color: { argb: "FFE2E8F0" } },
+              right: { style: "thin", color: { argb: "FFE2E8F0" } },
+              bottom: { style: "thin", color: { argb: "FFE2E8F0" } },
+              left: { style: "thin", color: { argb: "FFE2E8F0" } },
+            };
+            if (rowIndex % 2 === 1) {
+              cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFAFCFE" } };
+            }
+            const columnTitle = englishHeaders[columnIndex] || "";
+            if (typeof value === "number" && /amount|revenue|price|cost|value|salary|spent|discount|subtotal/i.test(columnTitle)) {
+              cell.numFmt = "$#,##0.00;[Red]-$#,##0.00";
+            }
+          });
+        });
+        const totalColumnPattern = /amount|revenue|cost|total|subtotal|discount|qty|quantity|units|orders|sales count|transactions|salary|spent/i;
+        const totals = Array(columnCount).fill(null);
+        if (totals.length) totals[0] = excelCopy.total;
+        englishHeaders.forEach((title, columnIndex) => {
+          if (totalColumnPattern.test(title)) {
+            totals[columnIndex] = rows.reduce((sum, row) => sum + (typeof row[columnIndex] === "number" ? row[columnIndex] : 0), 0);
+          }
+        });
+        const totalRow = worksheet.addRow(totals);
+        totalRow.height = 26;
+        totalRow.font = { name: reportFont, size: 10, bold: true, color: { argb: "FF0F172A" } };
+        totalRow.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE2E8F0" } };
+        totalRow.alignment = { vertical: "middle" };
+        totalRow.eachCell(cell => {
+          cell.border = {
+            top: { style: "medium", color: { argb: "FF94A3B8" } },
+            right: { style: "thin", color: { argb: "FFD1D5DB" } },
+            bottom: { style: "thin", color: { argb: "FFD1D5DB" } },
+            left: { style: "thin", color: { argb: "FFD1D5DB" } },
+          };
+        });
+        totals.forEach((value, columnIndex) => {
+          const columnTitle = englishHeaders[columnIndex] || "";
+          if (typeof value === "number" && /amount|revenue|price|cost|value|salary|spent|discount|subtotal/i.test(columnTitle)) {
+            totalRow.getCell(columnIndex + 1).numFmt = "$#,##0.00;[Red]-$#,##0.00";
+          }
+        });
+        worksheet.columns = (displayHeaders.length ? displayHeaders : ["REPORT DATA"]).map((title, columnIndex) => {
+          const values = rows.map(row => String(row[columnIndex] ?? ""));
+          const maxLength = Math.max(title.length, ...values.map(value => value.length));
+          return { width: Math.min(Math.max(maxLength + 2, 12), 40) };
+        });
+        if (displayHeaders.length) {
+          worksheet.autoFilter = `A5:${lastColumn}${rows.length + 5}`;
+          worksheet.pageSetup.printTitlesRow = "5:5";
+        }
+      });
+
+      const buffer = await workbook.xlsx.writeBuffer();
+      const downloadUrl = URL.createObjectURL(new Blob([buffer], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      }));
+      const link = document.createElement("a");
+      link.href = downloadUrl;
+      link.download = `${reportTitle.replace(/[^A-Za-z0-9_-]+/g, "_")}_${todayStr()}.xlsx`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+      show(language === "km" ? `✅ បាននាំចេញ ${excelTitle} ទៅ Excel!` : `✅ ${excelTitle} Excel exported!`);
+    } catch (error) {
+      console.error("Excel report export failed:", error);
+      show("❌ Could not export the report to Excel.");
+    } finally {
+      setExporting(false);
+    }
+  };
 
   return (
     <ThemeCtx.Provider value={{ dark }}>
+      <>
       <div className="report-shell" style={{ display: "flex", minHeight: "100%", background: C.bg, fontFamily: "'Space Grotesk', sans-serif", color: C.text, transition: "background .2s, color .2s" }}>
 
         {/* ── Sidebar ── */}
@@ -1435,7 +1727,19 @@ export default function ReportDashboard() {
               </div>
               <p style={{ margin: "7px 0 0", color: C.muted, fontSize: 13 }}>{R.reportSubtitle}</p>
             </div>
-            <div style={{ color: C.muted, fontSize: 12, fontWeight: 600 }}>Updated {new Date().toLocaleDateString()}</div>
+            <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+              <div style={{ color: C.muted, fontSize: 12, fontWeight: 600 }}>Updated {new Date().toLocaleDateString()}</div>
+              <button
+                type="button"
+                onClick={exportExcel}
+                disabled={exporting}
+                aria-label="Export current report to Excel"
+                style={{ ...btnSt(C, false, "primary"), opacity: exporting ? .65 : 1 }}
+              >
+                <FileSpreadsheet size={16} />
+                {exporting ? "Preparing Excel…" : "Export Excel"}
+              </button>
+            </div>
           </header>
           <nav className="no-print" aria-label="Report types" style={{ display: "block", background: C.card, border: `1px solid ${C.border}`, borderRadius: 13, marginBottom: 24 }}>
             <div className="rpt-tabs">{PROFESSIONAL_PAGES.map(item => { const Icon = item.icon; return <button key={item.key} className={`rpt-tab ${page === item.key ? "active" : ""}`} onClick={() => setPage(item.key)}><Icon size={16} />{item.label}</button>; })}</div>
@@ -1450,6 +1754,8 @@ export default function ReportDashboard() {
           {page === "staffperf" && <StaffPerformance />}
         </main>
       </div>
+      {toastEl}
+      </>
     </ThemeCtx.Provider>
   );
 }

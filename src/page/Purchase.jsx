@@ -2,9 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { Eye, Pencil, Trash2, Plus, X, Search, ShoppingCart, Calendar } from 'lucide-react';
 import authService from '../auth/authService';
 import './Purchase.css';
+import ApiConstants from '../api/constand.jsx';
 
 const PurchaseManagement = () => {
-  const API_BASE = 'http://localhost:8080/api';
+  const API_BASE = ApiConstants.apiurl;
 
   const [purchases, setPurchases] = useState([]);
   const [vendors, setVendors] = useState([]);

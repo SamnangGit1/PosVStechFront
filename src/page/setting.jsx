@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Settings, Filter, Calendar, DollarSign, ShoppingCart, TrendingUp, Download, RefreshCw, Save, FileText, Printer } from 'lucide-react';
 import 'bootstrap/dist/css/bootstrap.min.css';
+import ApiConstants from '../api/constand.jsx';
 
 export default function SettingsPage() {
   const [activeTab, setActiveTab] = useState('filters');
@@ -19,7 +20,7 @@ export default function SettingsPage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState({ text: '', type: '' });
 
-  const API_BASE_URL = 'http://localhost:8080/api';
+  const API_BASE_URL = ApiConstants.apiurl;
 
   useEffect(() => {
     fetchTransactions();

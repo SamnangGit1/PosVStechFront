@@ -3,6 +3,7 @@ import { Search, Plus, Eye, Edit2, Trash2, ChevronLeft, ChevronRight, Building2,
 import { useOutletContext } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import './Vendor.css';
+import ApiConstants from '../api/constand.jsx';
 
 export default function VendorManagement() {
   const { darkMode } = useOutletContext();
@@ -20,7 +21,7 @@ export default function VendorManagement() {
   const [message, setMessage] = useState({ text: '', type: '' });
   const [loading, setLoading] = useState(false);
 
-  const API_URL = 'http://localhost:8080/api/vendor';
+  const API_URL = `${ApiConstants.apiurl}/vendor`;
   const itemsPerPage = 10;
 
   useEffect(() => { fetchVendors(); }, []);

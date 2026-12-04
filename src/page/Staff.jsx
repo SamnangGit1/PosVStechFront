@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Eye, Pencil, Trash2, Plus, Search, Users, Upload, User, Loader2, X } from 'lucide-react';
 import './Staff.css';
+import ApiConstants from '../api/constand.jsx';
 
 const StaffManagement = () => {
-    const API_BASE = 'http://localhost:8080/api';
-    const IMAGE_BASE = 'http://localhost:8080/Images';
+    const API_BASE = ApiConstants.apiurl;
+    const IMAGE_BASE = `${ApiConstants.baseurl}/Images`;
 
     const [staffList, setStaffList] = useState([]);
     const [searchTerm, setSearchTerm] = useState('');

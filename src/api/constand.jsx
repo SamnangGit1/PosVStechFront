@@ -1,7 +1,9 @@
-const base_url = "http://localhost:8080";
+const defaultApiBaseUrl = `${window.location.protocol}//${window.location.hostname}:8080`;
+const base_url = (import.meta.env.VITE_API_BASE_URL || defaultApiBaseUrl).replace(/\/+$/, '');
 
 const ApiConstants = {
   baseurl: base_url,
+  apiurl: `${base_url}/api`,
   categoryurl: "/api/Category",
   brandurl: "/api/Brand",
   producturl: "/api/Product",

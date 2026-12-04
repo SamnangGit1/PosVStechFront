@@ -13,7 +13,9 @@ export const ThemeProvider = ({ children }) => {
 
     useEffect(() => {
         localStorage.setItem('theme', isDark ? 'dark' : 'light');
-        document.body.className = isDark ? 'dark-theme' : 'light-theme';
+        document.body.classList.toggle('dark-theme', isDark);
+        document.body.classList.toggle('light-theme', !isDark);
+        document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
     }, [isDark]);
 
     const toggleTheme = () => setIsDark(prev => !prev);

@@ -2,8 +2,9 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Shield, Search, Save, X, KeyRound, AlertTriangle, Check } from 'lucide-react';
 import './UserPermissions.css';
 import { useLanguage } from '../context/LanguageContext';
+import ApiConstants from '../api/constand.jsx';
 
-const API_BASE = 'http://localhost:8080/api';
+const API_BASE = ApiConstants.apiurl;
 const modules = ['Brands', 'Categories', 'Products', 'Vendors', 'Customers', 'Staff', 'Sales', 'Purchases', 'Reports', 'Users'];
 const actions = ['Read', 'Add', 'Update', 'Delete'];
 

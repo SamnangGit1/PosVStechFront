@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import CryptoJS from 'crypto-js';
+import ApiConstants from '../api/constand.jsx';
 
 const EncryptionTest = () => {
   const [testText, setTestText] = useState('admin');
@@ -22,7 +23,7 @@ const EncryptionTest = () => {
 
     setLoading(true);
     try {
-      const apiUrl = 'http://localhost:8080/api/User/test-decrypt';
+      const apiUrl = ApiConstants.getFullUrl(`${ApiConstants.userurl}/test-decrypt`);
 
       const response = await fetch(apiUrl, {
         method: 'POST',

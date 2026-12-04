@@ -3,6 +3,7 @@ import { Eye, Edit2, Trash2, Plus, Search, Package, ArrowLeft, Image as ImageIco
 import { useOutletContext } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import { useToast } from '../context/ToastContext';
+import ApiConstants from '../api/constand.jsx';
 
 // Common Khmer units used when creating a product. Unicode escapes keep these
 // labels intact even when this source file is opened with a legacy encoding.
@@ -106,10 +107,10 @@ const ProductManagement = () => {
 
     const itemsPerPage = 10;
     
-    const baseUrl = 'http://localhost:8080/api/Product';
-    const catUrl = 'http://localhost:8080/api/Category';
-    const brandUrl = 'http://localhost:8080/api/Brand';
-    const getImageUrl = (img) => `http://localhost:8080/Images/${img}`;
+    const baseUrl = ApiConstants.getFullUrl(ApiConstants.producturl);
+    const catUrl = ApiConstants.getFullUrl(ApiConstants.categoryurl);
+    const brandUrl = ApiConstants.getFullUrl(ApiConstants.brandurl);
+    const getImageUrl = ApiConstants.getImageUrl;
 
     useEffect(() => {
         fetchProducts();

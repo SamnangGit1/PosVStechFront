@@ -1,8 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Search, Plus, Edit2, Trash2, Eye, ArrowLeft, X, Tag, Percent, Gift, Calendar } from 'lucide-react';
+import { useOutletContext } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
+import ApiConstants from '../api/constand.jsx';
+import './Promotion.css';
 
-const API_BASE_URL = 'http://localhost:8080/api';
+const API_BASE_URL = ApiConstants.apiurl;
 
 const khmerFontStyle = {
     fontFamily: '"Khmer OS Battambang", "Khmer OS", "Noto Sans Khmer", sans-serif',
@@ -27,6 +30,7 @@ const usePromotionText = () => {
 };
 
 const PromotionApp = () => {
+    const { darkMode } = useOutletContext();
     const [currentPage, setCurrentPage] = useState('list');
     const [selectedPromotionId, setSelectedPromotionId] = useState(null);
 
@@ -51,7 +55,7 @@ const PromotionApp = () => {
     };
 
     return (
-        <div style={{ minHeight: '100vh', backgroundColor: '#f8f9fa', padding: '20px' }}>
+        <div className={`promotions-page ${darkMode ? 'dark' : 'light'}`}>
             {currentPage === 'list' && (
                 <PromotionList
                     onAdd={navigateToAdd}

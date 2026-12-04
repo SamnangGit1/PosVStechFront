@@ -1,8 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { TrendingUp, Users, DollarSign, Activity } from 'lucide-react';
+import { useOutletContext } from 'react-router-dom';
+import ApiConstants from '../api/constand.jsx';
 
-const Dashboard = ({ darkMode = false }) => {
+const Dashboard = () => {
+  const { darkMode = false } = useOutletContext() || {};
   const [stats, setStats] = useState({
     totalSales: 0,
     totalEarnings: 0,
@@ -18,7 +21,7 @@ const Dashboard = ({ darkMode = false }) => {
   const [discountData, setDiscountData] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const API_BASE_URL = 'http://localhost:8080/api';
+  const API_BASE_URL = ApiConstants.apiurl;
 
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState(new Date());
@@ -243,10 +246,10 @@ const Dashboard = ({ darkMode = false }) => {
 
   const styles = {
     container: {
-      minHeight: '100vh',
-      backgroundColor: darkMode ? '#0f172a' : '#f8f9fa',
-      color: darkMode ? '#e2e8f0' : '#000000',
-      padding: '24px',
+      minHeight: '100%',
+      backgroundColor: 'transparent',
+      color: darkMode ? '#e2e8f0' : '#172033',
+      padding: '8px',
       width: '100%',
       boxSizing: 'border-box',
       transition: 'background-color 0.3s ease, color 0.3s ease'
@@ -255,14 +258,14 @@ const Dashboard = ({ darkMode = false }) => {
       display: 'flex',
       justifyContent: 'space-between',
       alignItems: 'center',
-      marginBottom: '24px',
+      marginBottom: '28px',
       flexWrap: 'wrap',
       gap: '16px'
     },
     title: {
-      fontSize: '24px',
-      fontWeight: 'bold',
-      color: darkMode ? '#f1f5f9' : '#1f2937',
+      fontSize: '30px',
+      fontWeight: '700',
+      color: darkMode ? '#f8fafc' : '#172033',
       margin: 0
     },
     headerRight: {
@@ -275,10 +278,10 @@ const Dashboard = ({ darkMode = false }) => {
       color: darkMode ? '#cbd5e1' : '#6b7280'
     },
     refreshButton: {
-      backgroundColor: '#3b82f6',
+      backgroundColor: '#4f46e5',
       color: 'white',
       padding: '10px 16px',
-      borderRadius: '8px',
+      borderRadius: '10px',
       fontSize: '14px',
       fontWeight: '500',
       border: 'none',
@@ -287,17 +290,17 @@ const Dashboard = ({ darkMode = false }) => {
     },
     statsGrid: {
       display: 'grid',
-      gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
-      gap: '20px',
+      gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
+      gap: '16px',
       marginBottom: '24px'
     },
     statCard: {
       backgroundColor: darkMode ? '#1e293b' : 'white',
-      borderRadius: '12px',
-      padding: '24px',
-      boxShadow: darkMode ? '0 4px 6px rgba(0, 0, 0, 0.3)' : '0 1px 3px rgba(0, 0, 0, 0.1)',
+      borderRadius: '16px',
+      padding: '22px',
+      boxShadow: darkMode ? '0 8px 24px rgba(0, 0, 0, 0.16)' : '0 8px 24px rgba(23, 32, 51, 0.045)',
       transition: 'all 0.3s ease',
-      border: darkMode ? '1px solid #334155' : 'none'
+      border: darkMode ? '1px solid #29364b' : '1px solid #e8edf4'
     },
     statHeader: {
       display: 'flex',
@@ -307,21 +310,21 @@ const Dashboard = ({ darkMode = false }) => {
     },
     statLabel: {
       fontSize: '14px',
-      color: darkMode ? '#94a3b8' : '#6b7280'
+      color: darkMode ? '#9aa9bd' : '#718096'
     },
     iconWrapper: {
-      backgroundColor: darkMode ? '#334155' : '#eff6ff',
-      padding: '8px',
-      borderRadius: '8px',
+      backgroundColor: darkMode ? '#26354b' : '#eef2ff',
+      padding: '10px',
+      borderRadius: '11px',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center'
     },
     statValue: {
-      fontSize: '32px',
-      fontWeight: 'bold',
-      color: darkMode ? '#f1f5f9' : '#1f2937',
-      marginBottom: '8px'
+      fontSize: '30px',
+      fontWeight: '700',
+      color: darkMode ? '#f8fafc' : '#172033',
+      marginBottom: '6px'
     },
     trendContainer: {
       display: 'flex',
@@ -333,21 +336,21 @@ const Dashboard = ({ darkMode = false }) => {
     mainGrid: {
       display: 'grid',
       gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-      gap: '24px',
-      marginBottom: '24px'
+      gap: '16px',
+      marginBottom: '20px'
     },
     card: {
       backgroundColor: darkMode ? '#1e293b' : 'white',
-      borderRadius: '12px',
-      padding: '24px',
-      boxShadow: darkMode ? '0 4px 6px rgba(0, 0, 0, 0.3)' : '0 1px 3px rgba(0, 0, 0, 0.1)',
+      borderRadius: '16px',
+      padding: '22px',
+      boxShadow: darkMode ? '0 8px 24px rgba(0, 0, 0, 0.16)' : '0 8px 24px rgba(23, 32, 51, 0.045)',
       transition: 'all 0.3s ease',
-      border: darkMode ? '1px solid #334155' : 'none'
+      border: darkMode ? '1px solid #29364b' : '1px solid #e8edf4'
     },
     cardTitle: {
       fontSize: '18px',
-      fontWeight: '600',
-      color: darkMode ? '#f1f5f9' : '#1f2937',
+      fontWeight: '650',
+      color: darkMode ? '#f8fafc' : '#172033',
       marginBottom: '20px'
     },
     calendarHeader: {
@@ -395,13 +398,13 @@ const Dashboard = ({ darkMode = false }) => {
     },
     chartCard: {
       backgroundColor: darkMode ? '#1e293b' : 'white',
-      borderRadius: '12px',
-      padding: '24px',
-      boxShadow: darkMode ? '0 4px 6px rgba(0, 0, 0, 0.3)' : '0 1px 3px rgba(0, 0, 0, 0.1)',
+      borderRadius: '16px',
+      padding: '22px',
+      boxShadow: darkMode ? '0 8px 24px rgba(0, 0, 0, 0.16)' : '0 8px 24px rgba(23, 32, 51, 0.045)',
       gridColumn: 'span 2',
       minWidth: 0,
       transition: 'all 0.3s ease',
-      border: darkMode ? '1px solid #334155' : 'none'
+      border: darkMode ? '1px solid #29364b' : '1px solid #e8edf4'
     },
     chartHeader: {
       display: 'flex',
@@ -414,7 +417,7 @@ const Dashboard = ({ darkMode = false }) => {
     bottomGrid: {
       display: 'grid',
       gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-      gap: '24px'
+      gap: '16px'
     },
     loadingContainer: {
       display: 'flex',
@@ -452,7 +455,7 @@ const Dashboard = ({ darkMode = false }) => {
 
   if (loading) {
     return (
-      <div style={styles.container}>
+      <div className="dashboard-page" style={styles.container}>
         <div style={styles.loadingContainer}>
           <h2>Loading dashboard data...</h2>
         </div>
@@ -461,7 +464,7 @@ const Dashboard = ({ darkMode = false }) => {
   }
 
   return (
-    <div style={styles.container}>
+    <div className="dashboard-page" style={styles.container}>
       <div style={styles.header}>
         <h1 style={styles.title}>Analytics Dashboard</h1>
         <div style={styles.headerRight}>
@@ -472,8 +475,8 @@ const Dashboard = ({ darkMode = false }) => {
         </div>
       </div>
 
-      <div style={styles.statsGrid}>
-        <div style={styles.statCard}>
+      <div className="dashboard-stats-grid" style={styles.statsGrid}>
+        <div className="dashboard-stat-card" style={styles.statCard}>
           <div style={styles.statHeader}>
             <span style={styles.statLabel}>Sales (This Week)</span>
             <div style={styles.iconWrapper}>
@@ -489,7 +492,7 @@ const Dashboard = ({ darkMode = false }) => {
           </div>
         </div>
 
-        <div style={styles.statCard}>
+        <div className="dashboard-stat-card" style={styles.statCard}>
           <div style={styles.statHeader}>
             <span style={styles.statLabel}>Earnings (This Week)</span>
             <div style={styles.iconWrapper}>
@@ -505,7 +508,7 @@ const Dashboard = ({ darkMode = false }) => {
           </div>
         </div>
 
-        <div style={styles.statCard}>
+        <div className="dashboard-stat-card" style={styles.statCard}>
           <div style={styles.statHeader}>
             <span style={styles.statLabel}>Total Customers</span>
             <div style={styles.iconWrapper}>
@@ -519,7 +522,7 @@ const Dashboard = ({ darkMode = false }) => {
           </div>
         </div>
 
-        <div style={styles.statCard}>
+        <div className="dashboard-stat-card" style={styles.statCard}>
           <div style={styles.statHeader}>
             <span style={styles.statLabel}>Total Orders</span>
             <div style={styles.iconWrapper}>
@@ -536,8 +539,8 @@ const Dashboard = ({ darkMode = false }) => {
         </div>
       </div>
 
-      <div style={styles.mainGrid}>
-        <div style={styles.card}>
+      <div className="dashboard-main-grid" style={styles.mainGrid}>
+        <div className="dashboard-card" style={styles.card}>
           <div style={styles.calendarHeader}>
             <h2 style={styles.cardTitle}>Calendar</h2>
             <div style={styles.calendarNav}>
@@ -574,7 +577,7 @@ const Dashboard = ({ darkMode = false }) => {
           </div>
         </div>
 
-        <div style={styles.chartCard}>
+        <div className="dashboard-card" style={styles.chartCard}>
           <div style={styles.chartHeader}>
             <h2 style={styles.cardTitle}>Revenue by Month</h2>
           </div>
@@ -610,8 +613,8 @@ const Dashboard = ({ darkMode = false }) => {
         </div>
       </div>
 
-      <div style={styles.bottomGrid}>
-        <div style={styles.card}>
+      <div className="dashboard-bottom-grid" style={styles.bottomGrid}>
+        <div className="dashboard-card" style={styles.card}>
           <h2 style={styles.cardTitle}>Discount Usage Distribution</h2>
 
           {discountData.length > 0 ? (

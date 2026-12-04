@@ -1,3 +1,26 @@
+# API configuration
+
+Set the backend origin in the root `.env` file when it is not available at the same host's port `8080`:
+
+```env
+VITE_API_BASE_URL=http://localhost:8080
+```
+
+All API and image requests use this shared setting. Without it, the web app uses the host name from the browser and port `8080`, so other devices on the same Wi-Fi can use the API running on the POS server. Restart the Vite dev server after changing it. Vite variables are included in the client bundle and must not contain secrets.
+
+## Run the web app in Docker
+
+Build and publish the frontend container from this folder:
+
+```powershell
+docker build --build-arg VITE_API_BASE_URL=http://192.168.18.249:8080 -t minipos-web .
+docker run -d --name minipos-web --restart unless-stopped -p 80:80 minipos-web
+```
+
+Other devices on the same Wi-Fi can open `http://<POS-server-LAN-IP>/`. If the API uses a different host or port, build with `--build-arg VITE_API_BASE_URL=http://<API-host>:<API-port>`. The API must also be running and reachable from those devices.
+
+For development, `npm run dev -- --host 0.0.0.0` makes Vite reachable from the local network.
+
 # React + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.

@@ -106,6 +106,9 @@ const Categories = () => {
         e.preventDefault();
         setSubmitting(true);
         const formDataToSend = new FormData();
+        if (editMode) {
+            formDataToSend.append('CategoryID', formData.CategoryID);
+        }
         formDataToSend.append('CategoryName', formData.CategoryName);
         formDataToSend.append('Description', formData.Description || '');
         formDataToSend.append('Status', formData.Status);
@@ -483,28 +486,52 @@ const Categories = () => {
 
     if (loading) {
         return (
-            <div style={{ ...styles.container, display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh' }}>
+            <div style={{ ...styles.container, padding: '24px' }}>
+                <div style={{ ...styles.header }}>
+                    <div style={{ height: '32px', width: '200px', backgroundColor: darkMode ? '#334155' : '#e2e8f0', borderRadius: '4px', animation: 'pulse 1.5s infinite' }}></div>
+                    <div style={{ display: 'flex', gap: '16px' }}>
+                        <div style={{ height: '40px', width: '250px', backgroundColor: darkMode ? '#334155' : '#e2e8f0', borderRadius: '8px', animation: 'pulse 1.5s infinite' }}></div>
+                        <div style={{ height: '40px', width: '120px', backgroundColor: darkMode ? '#334155' : '#e2e8f0', borderRadius: '8px', animation: 'pulse 1.5s infinite' }}></div>
+                    </div>
+                </div>
+                <div style={styles.table}>
+                    <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                        <thead>
+                            <tr>
+                                {[1, 2, 3, 4, 5].map((i) => (
+                                    <th key={i} style={styles.th}>
+                                        <div style={{ height: '20px', width: '80%', backgroundColor: darkMode ? '#475569' : '#cbd5e1', borderRadius: '4px', animation: 'pulse 1.5s infinite' }}></div>
+                                    </th>
+                                ))}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {[1, 2, 3, 4, 5].map((row) => (
+                                <tr key={row}>
+                                    {[1, 2, 3, 4, 5].map((col) => (
+                                        <td key={col} style={styles.td}>
+                                            <div style={{ 
+                                                height: col === 1 ? '50px' : '20px', 
+                                                width: col === 1 ? '50px' : '100%', 
+                                                backgroundColor: darkMode ? '#334155' : '#e2e8f0', 
+                                                borderRadius: col === 1 ? '8px' : '4px', 
+                                                animation: 'pulse 1.5s infinite' 
+                                            }}></div>
+                                        </td>
+                                    ))}
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
                 <style>
                     {`
-                        @keyframes spin {
-                            0% { transform: rotate(0deg); }
-                            100% { transform: rotate(360deg); }
+                        @keyframes pulse {
+                            0%, 100% { opacity: 1; }
+                            50% { opacity: .5; }
                         }
                     `}
                 </style>
-                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '16px' }}>
-                    <div style={{
-                        width: '50px',
-                        height: '50px',
-                        border: `5px solid ${darkMode ? '#334155' : '#e5e7eb'}`,
-                        borderTop: '5px solid #3b82f6',
-                        borderRadius: '50%',
-                        animation: 'spin 1s linear infinite'
-                    }} />
-                    <div style={{ fontSize: '18px', color: darkMode ? '#94a3b8' : '#6b7280' }}>
-                        Loading categories...
-                    </div>
-                </div>
             </div>
         );
     }

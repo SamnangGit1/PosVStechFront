@@ -299,8 +299,12 @@ const Header = ({ darkMode, toggleDarkMode, onToggleSidebar }) => {
             </button>
             {/* Dark Mode Toggle */}
             <button
-              className={`header-btn ${darkMode ? 'dark' : ''}`}
+              className={`header-btn theme-toggle ${darkMode ? 'dark' : ''}`}
               onClick={toggleDarkMode}
+              type="button"
+              title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+              aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+              aria-pressed={darkMode}
             >
               {darkMode ? <Sun size={20} /> : <Moon size={20} />}
             </button>

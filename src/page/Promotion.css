@@ -1,0 +1,77 @@
+.promotions-page {
+  min-height: 100%;
+  padding: 20px;
+  color: #1f2937;
+  background: #f8f9fa;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.promotions-page.dark {
+  color-scheme: dark;
+  color: #eef3fb;
+  background: #0b1220;
+}
+
+.promotions-page h1,
+.promotions-page h2,
+.promotions-page h3,
+.promotions-page h4,
+.promotions-page h5,
+.promotions-page h6 {
+  color: #1f2937;
+}
+
+.promotions-page.dark h1,
+.promotions-page.dark h2,
+.promotions-page.dark h3,
+.promotions-page.dark h4,
+.promotions-page.dark h5,
+.promotions-page.dark h6 {
+  color: #eef3fb;
+}
+
+.promotions-page.dark [style*="background-color: white"] {
+  background-color: #121e30 !important;
+}
+
+.promotions-page.dark [style*="background-color: #f8f9fa"],
+.promotions-page.dark [style*="background-color: #f9fafb"] {
+  background-color: #1a293e !important;
+}
+
+.promotions-page.dark [style*="background-color: #e7f3ff"] {
+  background-color: #1e3a5f !important;
+  color: #bfdbfe !important;
+}
+
+.promotions-page.dark [style*="background-color: #fff3cd"] {
+  background-color: #3b2f1e !important;
+  color: #fde68a !important;
+}
+
+.promotions-page.dark [style*="color: #495057"],
+.promotions-page.dark [style*="color: #6c757d"] {
+  color: #a0aec0 !important;
+}
+
+.promotions-page.dark th {
+  color: #cbd5e1 !important;
+  background-color: #1a293e !important;
+}
+
+.promotions-page.dark input:not([type="checkbox"]),
+.promotions-page.dark select,
+.promotions-page.dark textarea {
+  color: #eef3fb !important;
+  background-color: #0b1220 !important;
+  border-color: #334155 !important;
+}
+
+.promotions-page.dark input::placeholder,
+.promotions-page.dark textarea::placeholder {
+  color: #94a3b8;
+}
+
+.promotions-page.dark input[type="checkbox"] {
+  accent-color: #6366f1;
+}
