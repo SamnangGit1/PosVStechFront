@@ -349,7 +349,7 @@ const SideBar = () => {
 
           <div className="system-version-panel">
             <span>{t.systemVersion}</span>
-            <span className="version-badge">v3.5.1</span>
+            <span className="version-badge">v4.5.2</span>
           </div>
         </div>
       </div>

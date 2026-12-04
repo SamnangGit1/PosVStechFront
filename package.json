@@ -1,7 +1,7 @@
 {
   "name": "vstechposspices",
   "private": true,
-  "version": "1.0.1",
+  "version": "4.5.2",
   "type": "module",
    "scripts": {
      "postinstall": "echo 'Skipping updateVersion.js'",
@@ -38,5 +38,4 @@
     "postcss": "^8.5.6",
     "vite": "^7.2.4"
   }
-  
 }
