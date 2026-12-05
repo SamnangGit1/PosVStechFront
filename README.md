@@ -13,7 +13,7 @@ All API and image requests use this shared setting. Without it, the web app uses
 Build and publish the frontend container from this folder:
 
 ```powershell
-docker build --build-arg VITE_API_BASE_URL=http://192.168.18.249:8080 -t minipos-web .
+docker build --build-arg VITE_API_BASE_URL=http://192.168.18.129:8080 -t minipos-web .
 docker run -d --name minipos-web --restart unless-stopped -p 80:80 minipos-web
 ```
 
